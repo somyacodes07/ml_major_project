@@ -11,6 +11,37 @@ RULE = "#D9D7CF"
 OOB = "#2F5D50"  # forest green
 TEST = "#B5651D"  # burnt orange
 
+# Two palettes with the same roles. Dark keeps the green/orange pairing but
+# lifts both so they hold >= 4.5:1 against the dark surface.
+PALETTES = {
+    "light": {
+        "bg": "#FAFAF7", "surface": "#FFFFFF", "surface2": "#F1F0EB",
+        "ink": INK, "muted": MUTED, "rule": "#DEDCD4", "grid": "#EEEDE8",
+        "oob": OOB, "test": TEST,
+        "oob_soft": "#E6EDE9", "test_soft": "#F3E6D8", "neutral_bar": "#C9C7BE",
+        "mid": "#EFE6D6", "oob_mid": "#A9C2B6",
+    },
+    "dark": {
+        "bg": "#111412", "surface": "#181C19", "surface2": "#1F2420",
+        "ink": "#E7E5DD", "muted": "#9AA096", "rule": "#2D332E", "grid": "#232824",
+        "oob": "#7DBFA3", "test": "#E39A5C",
+        "oob_soft": "#1E2E27", "test_soft": "#33261B", "neutral_bar": "#4A504B",
+        "mid": "#2B2A25", "oob_mid": "#3E6455",
+    },
+    # For charts in the app. Text, grid and background are left as None so
+    # Streamlit's chart theme fills them in the browser and they follow a
+    # live light/dark switch. Series colours are mid-tones that keep >= 3:1
+    # against both page backgrounds.
+    "chart": {
+        "bg": None, "surface": None, "surface2": None,
+        "ink": None, "muted": None, "rule": None, "grid": None,
+        "oob": "#4C9C7F", "test": "#D07B38",
+        "oob_soft": "rgba(76,156,127,0.20)", "test_soft": "rgba(208,123,56,0.20)",
+        "neutral_bar": "rgba(140,146,138,0.45)", "mark": "rgba(140,146,138,0.95)",
+        "mid": "#A9A99F", "oob_mid": "#86B6A3",
+    },
+}
+
 
 def apply_mpl_style() -> None:
     plt.rcParams.update(
