@@ -19,16 +19,42 @@ How does the number of trees in a Random Forest affect accuracy and stability? T
 - **OOB error is pessimistic with few trees**: at 10 trees each row is voted on by only 3–4 trees. From the plateau onward, OOB and test error agree within about 1 pp.
 - **The saved forest** (70 trees, seed 172) scores 0.850 OOB accuracy and 0.850 test accuracy.
 
+## What else the graphs show
+
+Tree count does not act alone. The notebook and app also fit two grids, tree count × `max_features` and tree count × `max_depth`, and draw them as 3D error surfaces:
+
+- With `max_features = 1` the error is still falling at 300 trees. Weak, very different trees need many more votes.
+- Stumps (`max_depth = 1`) level off early at about 19% error. More trees remove variance, not bias.
+- A forest trained on just `inf_1` and `inf_2` shows its predicted probability as a 3D landscape. It starts as blocky steps with one tree and turns into a smooth slope as trees are added.
+
+<p>
+  <img src="notebooks/figures/14_error_surfaces_3d.png" alt="3D error surfaces over tree count and max_features / max_depth" width="100%">
+</p>
+
 ## Deliverables
 
 | Deliverable | Path |
 |---|---|
-| Jupyter notebook: tree count study | [`notebooks/tree_count_study.ipynb`](notebooks/tree_count_study.ipynb) |
+| Jupyter notebook: tree count study (18 figures) | [`notebooks/tree_count_study.ipynb`](notebooks/tree_count_study.ipynb) |
+| Every figure as PNG, plus interactive 3D as HTML | [`notebooks/figures/`](notebooks/figures) |
 | Streamlit app: tree count tuner | [`app/streamlit_app.py`](app/streamlit_app.py) |
 | Model file: saved forest | [`models/random_forest.joblib`](models/random_forest.joblib) |
 | Dataset: generation script with seed | [`scripts/generate_dataset.py`](scripts/generate_dataset.py) → [`data/forest_dataset.csv`](data/forest_dataset.csv) |
 | Short report | [`report/report.pdf`](report/report.pdf) (source: [`report/report.html`](report/report.html)) |
 | Table of error against tree count | [`results/tree_count_summary.csv`](results/tree_count_summary.csv) |
+| Hyperparameter grids behind the 3D surfaces | [`results/hyperparam_grid.csv`](results/hyperparam_grid.csv) |
+
+## The app
+
+The header shows a slider and live scores. Below it are five tabs:
+
+| Tab | What it shows |
+|---|---|
+| Error curve | `st.line_chart` of OOB vs test error, with stability, plateau and OOB-accuracy notes |
+| Stability | every seed's curve, spread across seeds, a box plot of the 10 test errors, 3D seed ribbons |
+| 3D views | a live probability landscape for the chosen tree count, 3D error surfaces over `max_features` / `max_depth`, the dataset in 3D |
+| Cost and OOB | gain per extra 10 trees, error against fit time, OOB voters per row against the n/e theory |
+| Table | the full error table, with a CSV download |
 
 ## Run it
 
@@ -37,13 +63,14 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
 python scripts/generate_dataset.py      # writes data/forest_dataset.csv
-python scripts/run_study.py             # sweep, table, saved model, figure (~1 min)
+python scripts/run_study.py             # sweep, grids, table, saved model, figure (~2–3 min)
 streamlit run app/streamlit_app.py      # the tuner, at http://localhost:8501
 ```
 
 To re-execute the notebook or rebuild the PDF, also install `requirements-dev.txt`:
 
 ```bash
+python scripts/build_notebook.py
 jupyter nbconvert --to notebook --execute --inplace notebooks/tree_count_study.ipynb
 python -m weasyprint report/report.html report/report.pdf
 ```
@@ -67,8 +94,8 @@ python -m weasyprint report/report.html report/report.pdf
 ## Layout
 
 ```
-rf_tuner/            data generation, sweep, plotting style
-scripts/             generate_dataset.py, run_study.py
+rf_tuner/            data generation, sweep and grids, plotting style, Plotly 3D figures
+scripts/             generate_dataset.py, run_study.py, build_notebook.py
 notebooks/           executed study notebook
 app/                 Streamlit app
 data/ results/ models/ report/
