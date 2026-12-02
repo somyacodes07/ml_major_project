@@ -159,7 +159,7 @@ LANDSCAPE_COLS = (0, 1)  # inf_1, inf_2: the two strongest features
 
 def landscape_grid(s: Split, steps: int = 70):
     X = s.X_train[:, LANDSCAPE_COLS]
-    lo, hi = np.percentile(X, 1, axis=0) - 0.3, np.percentile(X, 99, axis=0) + 0.3
+    lo, hi = X.min(axis=0) - 0.2, X.max(axis=0) + 0.2
     gx = np.linspace(lo[0], hi[0], steps)
     gy = np.linspace(lo[1], hi[1], steps)
     return gx, gy
@@ -171,7 +171,9 @@ def landscape(s: Split, n_trees: int, seed: int = 0, steps: int = 70):
     Only two inputs so the probability can be drawn as a surface; the
     point is how the surface changes shape as trees are added."""
     X = s.X_train[:, LANDSCAPE_COLS]
-    model = make_forest(n_trees, seed, max_features=None)
+    # min_samples_leaf=5 stops single trees memorising each point, so the
+    # averaging effect is visible instead of buried under overfit spikes.
+    model = make_forest(n_trees, seed, max_features=None, min_samples_leaf=5)
     model.set_params(oob_score=False)
     model.fit(X, s.y_train)
     gx, gy = landscape_grid(s, steps)

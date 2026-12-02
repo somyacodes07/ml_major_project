@@ -67,7 +67,7 @@ def error_surface(grid: pd.DataFrame, param: str, metric: str = "oob_error",
         zaxis=_axis("error %"),
         aspectmode="manual", aspectratio=dict(x=1.25, y=1.1, z=0.65),
     ))
-    return _layout(fig, height, camera=dict(eye=dict(x=1.55, y=-1.55, z=0.85)))
+    return _layout(fig, height, camera=dict(eye=dict(x=1.6, y=1.5, z=0.9)))
 
 
 def probability_landscape(gx, gy, p, X=None, y=None, height: int = 480) -> go.Figure:
