@@ -1,0 +1,54 @@
+{
+  "tree_counts": [
+    10,
+    300,
+    10
+  ],
+  "forest_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "train_rows": 420,
+  "test_rows": 180,
+  "plateau_tolerance": 0.01,
+  "plateau_n_trees": 70,
+  "oob_error_at_10": 0.2357,
+  "oob_error_at_plateau": 0.1552,
+  "oob_error_at_300": 0.1498,
+  "test_error_at_10": 0.1928,
+  "test_error_at_plateau": 0.1611,
+  "test_error_at_300": 0.1567,
+  "oob_std_at_10": 0.0092,
+  "oob_std_at_300": 0.0059,
+  "test_std_at_10": 0.0194,
+  "test_std_at_300": 0.006,
+  "saved_model": {
+    "n_trees": 70,
+    "oob_accuracy": 0.85,
+    "test_accuracy": 0.85,
+    "oob_error": 0.15,
+    "test_error": 0.15
+  },
+  "feature_importance": {
+    "inf_1": 0.3758,
+    "inf_2": 0.1561,
+    "inf_3": 0.0668,
+    "inf_4": 0.0632,
+    "noise_6": 0.0528,
+    "noise_1": 0.0517,
+    "noise_7": 0.0486,
+    "noise_4": 0.0451,
+    "noise_5": 0.0439,
+    "noise_2": 0.0382,
+    "noise_3": 0.0371,
+    "noise_8": 0.0209
+  }
+}
