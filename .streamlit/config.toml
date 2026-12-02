@@ -1,18 +1,39 @@
+# Light and dark themes share fonts, radius and type scale; only colours differ.
+# Viewers switch with the menu (top right) -> Settings -> Theme. The default
+# follows the operating system.
+
 [theme]
-base = "light"
+font = "Geist:https://fonts.googleapis.com/css2?family=Geist:wght@300..700&display=swap, 'Helvetica Neue', Helvetica, Arial, sans-serif"
+headingFont = "Newsreader:https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..600&display=swap, Georgia, serif"
+codeFont = "Geist Mono:https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap, Menlo, monospace"
+baseFontSize = 15
+baseFontWeight = 400
+headingFontSizes = ["2.9rem", "1.75rem", "1.4rem", "1.1rem", "1rem", "0.9rem"]
+headingFontWeights = [500, 500, 500, 600, 600, 600]
+baseRadius = "small"
+showWidgetBorder = true
+linkUnderline = false
+
+[theme.light]
 primaryColor = "#2F5D50"
 backgroundColor = "#FAFAF7"
 secondaryBackgroundColor = "#F1F0EB"
 textColor = "#1F2421"
 borderColor = "#DEDCD4"
-showWidgetBorder = true
-baseRadius = "small"
-font = "sans-serif"
-headingFont = "serif"
-codeFont = "monospace"
+dataframeHeaderBackgroundColor = "#F1F0EB"
+codeBackgroundColor = "#F1F0EB"
+
+[theme.dark]
+primaryColor = "#7DBFA3"
+backgroundColor = "#111412"
+secondaryBackgroundColor = "#1F2420"
+textColor = "#E7E5DD"
+borderColor = "#2D332E"
+dataframeHeaderBackgroundColor = "#1F2420"
+codeBackgroundColor = "#1F2420"
 
 [client]
-toolbarMode = "minimal"
+toolbarMode = "viewer"
 
 [server]
 headless = true
