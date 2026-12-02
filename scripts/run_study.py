@@ -4,6 +4,7 @@ Outputs
   results/tree_count_runs.csv     one row per (tree count, forest seed)
   results/tree_count_summary.csv  mean and std across seeds, per tree count
   results/study_summary.json      plateau point and final-model scores
+  results/hyperparam_grid.csv     mean error over tree count x max_features / max_depth
   models/random_forest.joblib     forest trained at the recommended tree count
   report/figures/error_curve.png  figure used in the report
 """
@@ -13,6 +14,7 @@ import sys
 from pathlib import Path
 
 import joblib
+import pandas as pd
 import matplotlib
 
 matplotlib.use("Agg")
@@ -28,6 +30,7 @@ from rf_tuner.study import (  # noqa: E402
     TREE_COUNTS,
     fit_one,
     plateau_point,
+    run_grid,
     run_sweep,
     split,
     summarise,
@@ -46,6 +49,9 @@ def main() -> None:
     (ROOT / "results").mkdir(exist_ok=True)
     runs.round(6).to_csv(ROOT / "results/tree_count_runs.csv", index=False)
     summary.round(6).to_csv(ROOT / "results/tree_count_summary.csv", index=False)
+
+    grid = pd.concat([run_grid(s, "max_features"), run_grid(s, "max_depth")])
+    grid.round(6).to_csv(ROOT / "results/hyperparam_grid.csv", index=False)
 
     # Final model: recommended tree count, project seed.
     model, scores = fit_one(s, n_star, SEED)
