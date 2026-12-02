@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tree count study: what learners should observe</title>
+<style>
+  @page { size: A4; margin: 14mm 18mm 12mm; }
+  :root { --ink: #1F2421; --muted: #6B6F68; --rule: #DEDCD4; --oob: #2F5D50; --test: #B5651D; }
+  html { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink);
+         font-size: 9.5pt; line-height: 1.45; }
+  body { max-width: 170mm; margin: 0 auto; }
+  .eyebrow { font-size: 8pt; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 20pt;
+       margin: 2pt 0 4pt; letter-spacing: -0.01em; }
+  .lede { color: var(--muted); margin: 0 0 10pt; }
+  figure { margin: 0 0 8pt; }
+  figure img { width: 92%; display: block; margin: 0 auto; }
+  figcaption { font-size: 8pt; color: var(--muted); margin-top: 2pt; }
+  .stats { display: flex; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+           margin: 0 0 10pt; }
+  .stat { flex: 1; padding: 6pt 0 6pt 0; }
+  .stat + .stat { border-left: 1px solid var(--rule); padding-left: 10pt; }
+  .stat b { display: block; font-size: 14pt; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 8pt; color: var(--muted); }
+  h2 { font-family: Georgia, serif; font-weight: 400; font-size: 12pt; margin: 10pt 0 3pt; }
+  ol { padding-left: 14pt; margin: 0; }
+  li { margin-bottom: 4pt; }
+  li b { font-weight: 600; }
+  p { margin: 0 0 5pt; }
+  .foot { margin-top: 10pt; padding-top: 5pt; border-top: 1px solid var(--rule);
+          font-size: 8pt; color: var(--muted); }
+</style>
+</head>
+<body>
+<p class="eyebrow">Case Study 172 · Module VIII, Ensembles</p>
+<h1>How many trees does a Random Forest need?</h1>
+<p class="lede">Random Forests were trained with 10 to 300 trees on 600 synthetic rows (12 features, 4 informative).
+Each setting was fitted with 10 seeds. Out-of-bag (OOB) error and held-out test error were recorded for every forest.</p>
+
+<figure>
+  <img src="figures/error_curve.png" alt="OOB and test error against number of trees">
+  <figcaption>Lines show the mean over 10 seeds. Bands show ±1 standard deviation across seeds.</figcaption>
+</figure>
+
+<div class="stats">
+  <div class="stat"><b>23.6% → 15.5%</b><span>OOB error, 10 → 70 trees</span></div>
+  <div class="stat"><b>70 trees</b><span>plateau (within 1 pp of 300)</span></div>
+  <div class="stat"><b>±1.9 → ±0.6 pp</b><span>test-error spread, 10 → 300 trees</span></div>
+  <div class="stat"><b>0.850 / 0.850</b><span>saved forest: OOB / test accuracy</span></div>
+</div>
+
+<h2>What learners should observe</h2>
+<ol>
+  <li><b>Error falls fast, then flattens.</b> Most of the gain comes in the first 50–70 trees. Going from 70 to 300 trees
+  costs 4.3× the compute and lowers mean OOB error by only 0.55 pp, which is less than the noise between seeds.
+  For this problem, extra trees stop helping at about <b>70</b>.</li>
+  <li><b>More trees mean more stability, not just more accuracy.</b> The spread across seeds keeps shrinking after the mean
+  has stopped moving. A forest averages its trees, so the seed-dependent part of the variance falls roughly as 1/B.
+  If you need results that don't depend on the seed, that is a reason to use more trees than the accuracy plateau suggests.</li>
+  <li><b>With few trees, OOB error is pessimistic.</b> At 10 trees, OOB error (23.6%) is above test error (19.3%).
+  Each row is scored only by the ~37% of trees that left it out, which is just 3–4 trees.
+  From the plateau onward the two estimates agree within about 1 pp. At that point OOB works as a free validation set.</li>
+  <li><b>More trees do not overfit.</b> Test error has no upward trend as trees are added. The small bumps are within seed noise. Adding trees reduces variance but cannot remove
+  the bias of each tree or the label noise built into the data. The ~15% floor is a property of the data,
+  not of the tree count.</li>
+  <li><b>The forest finds the signal.</b> <code>inf_1</code> and <code>inf_2</code> rank highest in feature importance.
+  <code>inf_3</code> and <code>inf_4</code> act only through an interaction, so they rank only a little above the noise
+  columns. This is a known blind spot of impurity-based importance.</li>
+</ol>
+
+<p class="foot">Data seed 172 · stratified 70/30 split (420 / 180 rows) · max_features = sqrt held fixed so tree count is the
+only variable · plateau = smallest tree count after which mean OOB error stays within 1 pp of its 300-tree value.
+Reproduce with <code>python scripts/run_study.py</code>.</p>
+</body>
+</html>
